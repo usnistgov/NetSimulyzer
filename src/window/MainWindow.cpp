@@ -363,7 +363,12 @@ void MainWindow::load() {
   scene.reset();
   nodeWidget.reset();
   detailManager.reset();
-  playbackWidget.reset();
+
+  if (settings.get<bool>(SettingsManager::Key::WindowUseNewUi).value())
+    playbackQuick.reset();
+  else
+    playbackWidget.reset();
+
   charts.reset();
   emit startLoading(fileName);
 }
