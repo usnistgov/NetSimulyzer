@@ -134,56 +134,61 @@ MainWindow::MainWindow() : QMainWindow() {
   QObject::connect(&scene, &SceneWidget::timeChanged, &charts, &ChartManager::timeChanged);
   QObject::connect(&scene, &SceneWidget::timeChanged, &logWidget, &ScenarioLogWidget::timeChanged);
 
-  // Playback Widget
-  QObject::connect(&scene, &SceneWidget::timeChanged,
-                   [this](parser::nanoseconds time, parser::nanoseconds /* increment */) {
-                     playbackWidget.setTime(time);
-                   });
+  if (settings.get<bool>(SettingsManager::Key::WindowUseNewUi).value()) {
+    // Playback Quick
+    QObject::connect(&scene, &SceneWidget::timeChanged,
+                     [this](parser::nanoseconds time, parser::nanoseconds /* increment */) {
+                       playbackQuick.setTime(time);
+                     });
 
-  QObject::connect(ui.actionPlayPause, &QAction::triggered, [this]() {
-    if (playbackWidget.isPlaying()) {
-      playbackWidget.setPaused();
-      scene.pause();
-      return;
-    }
+    QObject::connect(ui.actionPlayPause, &QAction::triggered, [this]() {
+      if (playbackQuick.isPlaying()) {
+        playbackQuick.setPaused();
+        scene.pause();
+        return;
+      }
 
-    playbackWidget.setPlaying();
-    scene.play();
-  });
+      playbackQuick.setPlaying();
+      scene.play();
+    });
 
-  QObject::connect(&playbackWidget, &PlaybackWidget::play, &scene, &SceneWidget::play);
-  QObject::connect(&playbackWidget, &PlaybackWidget::pause, &scene, &SceneWidget::pause);
-  // Playback widget value is above user preference in priority
-  QObject::connect(&playbackWidget, &PlaybackWidget::timeStepChanged, &scene, &SceneWidget::setTimeStep);
+    QObject::connect(&playbackQuick, &PlaybackQuick::play, &scene, &SceneWidget::play);
+    QObject::connect(&playbackQuick, &PlaybackQuick::pause, &scene, &SceneWidget::pause);
+    // Playback widget value is above user preference in priority
+    QObject::connect(&playbackQuick, &PlaybackQuick::timeStepChanged, &scene, &SceneWidget::setTimeStep);
 
-  QObject::connect(&playbackWidget, &PlaybackWidget::timeSet, &scene, &SceneWidget::setTime);
+    QObject::connect(&playbackQuick, &PlaybackQuick::timeSet, &scene, &SceneWidget::setTime);
 
-  // Playback Quick
-  QObject::connect(&scene, &SceneWidget::timeChanged,
-                   [this](parser::nanoseconds time, parser::nanoseconds /* increment */) {
-                     playbackQuick.setTime(time);
-                   });
+    QObject::connect(&scene, &SceneWidget::paused, &playbackQuick, &PlaybackQuick::setPaused);
+    QObject::connect(&scene, &SceneWidget::playing, &playbackQuick, &PlaybackQuick::setPlaying);
+  } else {
+    // Playback Widget
+    QObject::connect(&scene, &SceneWidget::timeChanged,
+                     [this](parser::nanoseconds time, parser::nanoseconds /* increment */) {
+                       playbackWidget.setTime(time);
+                     });
 
-  QObject::connect(ui.actionPlayPause, &QAction::triggered, [this]() {
-    if (playbackQuick.isPlaying()) {
-      playbackQuick.setPaused();
-      scene.pause();
-      return;
-    }
+    QObject::connect(ui.actionPlayPause, &QAction::triggered, [this]() {
+      if (playbackWidget.isPlaying()) {
+        playbackWidget.setPaused();
+        scene.pause();
+        return;
+      }
 
-    playbackQuick.setPlaying();
-    scene.play();
-  });
+      playbackWidget.setPlaying();
+      scene.play();
+    });
 
-  QObject::connect(&playbackQuick, &PlaybackQuick::play, &scene, &SceneWidget::play);
-  QObject::connect(&playbackQuick, &PlaybackQuick::pause, &scene, &SceneWidget::pause);
-  // Playback widget value is above user preference in priority
-  QObject::connect(&playbackQuick, &PlaybackQuick::timeStepChanged, &scene, &SceneWidget::setTimeStep);
+    QObject::connect(&playbackWidget, &PlaybackWidget::play, &scene, &SceneWidget::play);
+    QObject::connect(&playbackWidget, &PlaybackWidget::pause, &scene, &SceneWidget::pause);
+    // Playback widget value is above user preference in priority
+    QObject::connect(&playbackWidget, &PlaybackWidget::timeStepChanged, &scene, &SceneWidget::setTimeStep);
 
-  QObject::connect(&playbackQuick, &PlaybackQuick::timeSet, &scene, &SceneWidget::setTime);
+    QObject::connect(&playbackWidget, &PlaybackWidget::timeSet, &scene, &SceneWidget::setTime);
 
-  QObject::connect(&scene, &SceneWidget::paused, &playbackQuick, &PlaybackQuick::setPaused);
-  QObject::connect(&scene, &SceneWidget::playing, &playbackQuick, &PlaybackQuick::setPlaying);
+    QObject::connect(&scene, &SceneWidget::paused, &playbackWidget, &PlaybackWidget::setPaused);
+    QObject::connect(&scene, &SceneWidget::playing, &playbackWidget, &PlaybackWidget::setPlaying);
+  }
 
   QObject::connect(&nodeWidget, &NodeWidget::focusNode, &scene, &SceneWidget::focusNode);
   QObject::connect(&nodeWidget, &NodeWidget::describeNode, [this](const unsigned int nodeId) {
