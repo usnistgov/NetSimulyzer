@@ -32,6 +32,7 @@
  */
 
 #include "PlaybackQuick.h"
+#include <QFontDatabase>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QUrl>
@@ -42,6 +43,7 @@ PlaybackQuick::PlaybackQuick(QWidget *parent) : QQuickWidget(parent), controller
 
   setResizeMode(QQuickWidget::SizeRootObjectToView);
   rootContext()->setContextProperty("playbackController", &controller);
+  rootContext()->setContextProperty("fixedFont", QFontDatabase::systemFont(QFontDatabase::FixedFont));
 
   setSource(QUrl{QStringLiteral("qrc:/src/window/playback/PlaybackQuick.qml")});
 

@@ -1,10 +1,34 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Fusion
 import QtQuick.Layouts
 
 Item {
     id: root
     anchors.fill: parent
+
+    palette {
+        window: "#19232D"
+        windowText: "#E0E1E3"
+        base: "#19232D"
+        text: "#E0E1E3"
+        button: "#455364"
+        buttonText: "#E0E1E3"
+        light: "#54687A"
+        midlight: "#455364"
+        mid: "#37414F"
+        dark: "#19232D"
+        shadow: "#0E1419"
+        highlight: "#346792"
+        highlightedText: "#E0E1E3"
+
+        disabled {
+            button: "#37414F"
+            buttonText: "#788D9C"
+            windowText: "#788D9C"
+            text: "#788D9C"
+            highlight: "#37414F"
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -61,8 +85,8 @@ Item {
             id: timeLabel
             text: playbackController.timeLabel
 
-            // Mirror the fixed-width font the widget pulls from QFontDatabase
-            font.family: "Monospace"
+            // System fixed-width font, provided from C++ (QFontDatabase)
+            font: fixedFont
         }
     }
 }
