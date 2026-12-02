@@ -426,8 +426,10 @@ void MainWindow::finishLoading(const QString &fileName, unsigned long long milli
       granularity = TimeUnit::Nanoseconds;
   }
 
-  playbackWidget.setTimeStep(timeStep, granularity);
-
+  if (settings.get<bool>(SettingsManager::Key::WindowUseNewUi).value())
+    playbackQuick.setTimeStep(timeStep, granularity);
+  else
+    playbackWidget.setTimeStep(timeStep, granularity);
   // Nodes, Buildings, Decorations
   const auto &nodes = parser.getNodes();
   scene.add(parser.getAreas(), parser.getBuildings(), parser.getDecorations(), parser.getLinks(),
