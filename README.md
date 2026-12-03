@@ -1,7 +1,7 @@
 # NetSimulyzer
 A flexible 3D visualizer for displaying, debugging, presenting, and understanding *ns-3* scenarios.
 
-![Application Screenshot](docs/source/_static/application-windows.png)
+![Application Screenshot](docs/source/_static/application-macOS.png)
 
 # Table of Contents
 
