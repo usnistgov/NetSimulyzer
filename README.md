@@ -150,10 +150,10 @@ If you are not building for Linux, then skip this section.
 Make sure cmake and Qt are available on your system. The following are the suggested packages for those requirements:
 
 Ubuntu:
-* (24.04) `build-essential cmake pkg-config qt6-base-dev libassimp-dev`
-* (22.04) `build-essential cmake pkg-config qt6-base-dev libassimp-dev libgl1-mesa-dev`
+* (24.04) `build-essential cmake pkg-config qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland-private-dev libwayland-dev libassimp-dev`
+* (26.04) `build-essential cmake pkg-config qt6-base-dev qt6-base-private-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland-private-dev libwayland-dev libassimp-dev qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtqml-workerscript qml6-module-qtquick-templates qt6-svg-plugins`
 
-Arch: `base-devel cmake pkgconf qt6-base assimp`
+Arch: `base-devel cmake pkgconf qt6-base qt6-declarative qt6-svg assimp`
 
 ## macOS Homebrew Packages
 If you are not building for macOS (or a distro that uses [Homebrew](https://brew.sh/))

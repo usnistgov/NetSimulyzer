@@ -79,6 +79,8 @@ if (NOT assimp_FOUND OR NOT TARGET assimp::assimp)
     # This avoids that by making
     # it build minizip everytime
     set(ASSIMP_BUILD_MINIZIP TRUE)
+
+    set(ASSIMP_BUILD_ZLIB TRUE)
     add_subdirectory(lib/assimp)
     # Suppress assimp warnings
     target_compile_options(assimp PRIVATE -w)
@@ -95,7 +97,10 @@ find_package(Qt6 COMPONENTS Core Widgets Gui Quick QuickWidgets PrintSupport Ope
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # We need the private modules to lock the mouse cursor on Linux
     set(QT_NO_PRIVATE_MODULE_WARNING ON)
-    find_package(Qt6 COMPONENTS WaylandClient GuiPrivate WaylandClientPrivate REQUIRED)
+    find_package(Qt6 COMPONENTS WaylandClient REQUIRED)
+    if (Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+        find_package(Qt6 COMPONENTS GuiPrivate WaylandClientPrivate REQUIRED)
+    endif ()
 endif ()
 
 add_subdirectory(lib/QCustomPlot)
