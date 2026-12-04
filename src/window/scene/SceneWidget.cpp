@@ -290,7 +290,6 @@ void SceneWidget::lockMouse() {
     return;
   mouseLocked = true;
 
-  qDebug("Locking mouse");
 
   // If we're on macOS, in order to move the cursor,
   // we have to be allowed to in the Accessibility Options
@@ -350,7 +349,7 @@ void SceneWidget::lockMouse() {
 void SceneWidget::unlockMouse() {
   if (!mouseLocked)
     return;
-  qDebug("Unlocking mouse");
+
 
 #ifdef Q_OS_LINUX
   if (QGuiApplication::platformName() == "wayland") {
