@@ -156,8 +156,6 @@ void SceneWidget::handleEvents() {
 
   if (!updatedNodes.empty())
     emit nodesUpdated(updatedNodes);
-
-  doneCurrent();
 }
 
 void SceneWidget::handleUndoEvents() {
@@ -239,8 +237,6 @@ void SceneWidget::handleUndoEvents() {
 
   if (!updatedNodes.isEmpty())
     emit nodesUpdated(updatedNodes);
-
-  doneCurrent();
 }
 
 float SceneWidget::getCameraAutoscale() const {
@@ -293,7 +289,6 @@ void SceneWidget::lockMouse() {
     return;
   mouseLocked = true;
 
-  qDebug("Locking mouse");
 
   // If we're on macOS, in order to move the cursor,
   // we have to be allowed to in the Accessibility Options
@@ -353,7 +348,7 @@ void SceneWidget::lockMouse() {
 void SceneWidget::unlockMouse() {
   if (!mouseLocked)
     return;
-  qDebug("Unlocking mouse");
+
 
 #ifdef NETSIMULYZER_USE_WAYLAND
   if (QGuiApplication::platformName() == "wayland") {

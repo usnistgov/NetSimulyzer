@@ -31,7 +31,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 project(NetSimulyzer
-        VERSION 1.0.17
+        VERSION 1.0.18
         LANGUAGES C CXX)
 
 # Flag indicating weather this is a tagged version or not
@@ -69,7 +69,7 @@ endif ()
 # Make sure we've found the library, and the target
 # just in case we found some older version without
 # that target
-if (NOT assimp_FOUND)
+if (NOT assimp_FOUND OR NOT TARGET assimp::assimp)
     option (ASSIMP_BUILD_TESTS "If the test suite for Assimp is built in addition to the library." ON)
     set(ASSIMP_BUILD_TESTS OFF)
 
@@ -83,6 +83,16 @@ if (NOT assimp_FOUND)
     option(ASSIMP_BUILD_STEP_IMPORTER "" ON)
     set(ASSIMP_BUILD_STEP_IMPORTER OFF)
 
+    # Sometimes, we enter a weird mixed state
+    # where assimp finds the OS installed
+    # minizip, then tries to use
+    # it's Hunter installed one.
+    #
+    # This avoids that by making
+    # it build minizip everytime
+    set(ASSIMP_BUILD_MINIZIP TRUE)
+
+    set(ASSIMP_BUILD_ZLIB TRUE)
     add_subdirectory(lib/assimp)
     # Suppress assimp warnings
     target_compile_options(assimp PRIVATE -w)
@@ -101,24 +111,14 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND WAYLAND_FOUND)
     add_subdirectory(lib/wayland-protocols-generated)
 endif ()
 
-find_package(Qt6 COMPONENTS Core Widgets Gui PrintSupport OpenGL OpenGLWidgets REQUIRED)
+find_package(Qt6 COMPONENTS Core Widgets Gui Quick QuickWidgets PrintSupport OpenGL OpenGLWidgets REQUIRED)
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND WAYLAND_FOUND)
     # We need the private modules to lock the mouse cursor on Linux
     set(QT_NO_PRIVATE_MODULE_WARNING ON)
     find_package(Qt6 COMPONENTS WaylandClient REQUIRED)
-
-    # For some reason, some distros [e.g. Arch] separate
-    # the private Qt items into their own packages
-    # so, if we didn't pick up the private targets above
-    # search for their specific package here
-    if(NOT TARGET Qt6::GuiPrivate)
-        find_package(Qt6 COMPONENTS GuiPrivate REQUIRED)
-    endif()
-
-    if (NOT TARGET Qt6::WaylandClientPrivate)
-        find_package(Qt6 COMPONENTS WaylandClientPrivate REQUIRED)
+    if (Qt6_VERSION VERSION_GREATER_EQUAL 6.10)
+        find_package(Qt6 COMPONENTS GuiPrivate WaylandClientPrivate REQUIRED)
     endif ()
-
 endif ()
 
 add_subdirectory(lib/QCustomPlot)
@@ -157,7 +157,7 @@ target_link_libraries(netsimulyzer PRIVATE fmt)
 target_link_libraries(netsimulyzer PRIVATE assimp)
 target_include_directories(netsimulyzer PRIVATE lib/glm)
 target_link_libraries(netsimulyzer PRIVATE QCustomPlot)
-target_link_libraries(netsimulyzer PRIVATE Qt6::Core Qt6::Widgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets)
+target_link_libraries(netsimulyzer PRIVATE Qt6::Core Qt6::Widgets Qt6::Quick Qt6::QuickWidgets Qt6::Gui Qt6::OpenGL Qt6::OpenGLWidgets)
 target_link_libraries(netsimulyzer PRIVATE Threads::Threads)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND WAYLAND_FOUND)

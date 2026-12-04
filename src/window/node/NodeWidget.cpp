@@ -38,6 +38,7 @@
 #include <QStandardItemModel>
 #include <QString>
 #include <string>
+#include <ranges>
 
 namespace netsimulyzer {
 

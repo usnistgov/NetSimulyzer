@@ -49,7 +49,7 @@
 
 namespace {
 /**
- * Adds an ampersand to the begining of
+ * Adds an ampersand to the beginning of
  * the text of a QAction, so
  * it may be accessed by keyboard
  *
@@ -73,7 +73,11 @@ MainWindow::MainWindow() : QMainWindow() {
   // Remember to add show/hide actions & adjust titles below
   ui.nodesDock->setWidget(&nodeWidget);
   ui.logDock->setWidget(&logWidget);
-  ui.playbackDock->setWidget(&playbackWidget);
+
+  if (settings.get<bool>(SettingsManager::Key::WindowUseNewUi).value())
+    ui.playbackDock->setWidget(&playbackQuick);
+  else
+    ui.playbackDock->setWidget(&playbackWidget);
 
   defaultSate = saveState();
 
@@ -129,31 +133,62 @@ MainWindow::MainWindow() : QMainWindow() {
   QObject::connect(&scene, &SceneWidget::timeChanged, this, &MainWindow::timeChanged);
   QObject::connect(&scene, &SceneWidget::timeChanged, &charts, &ChartManager::timeChanged);
   QObject::connect(&scene, &SceneWidget::timeChanged, &logWidget, &ScenarioLogWidget::timeChanged);
-  QObject::connect(&scene, &SceneWidget::timeChanged,
-                   [this](parser::nanoseconds time, parser::nanoseconds /* increment */) {
-                     playbackWidget.setTime(time);
-                   });
 
-  QObject::connect(ui.actionPlayPause, &QAction::triggered, [this]() {
-    if (playbackWidget.isPlaying()) {
-      playbackWidget.setPaused();
-      scene.pause();
-      return;
-    }
+  if (settings.get<bool>(SettingsManager::Key::WindowUseNewUi).value()) {
+    // Playback Quick
+    QObject::connect(&scene, &SceneWidget::timeChanged,
+                     [this](parser::nanoseconds time, parser::nanoseconds /* increment */) {
+                       playbackQuick.setTime(time);
+                     });
 
-    playbackWidget.setPlaying();
-    scene.play();
-  });
+    QObject::connect(ui.actionPlayPause, &QAction::triggered, [this]() {
+      if (playbackQuick.isPlaying()) {
+        playbackQuick.setPaused();
+        scene.pause();
+        return;
+      }
 
-  QObject::connect(&playbackWidget, &PlaybackWidget::play, &scene, &SceneWidget::play);
-  QObject::connect(&playbackWidget, &PlaybackWidget::pause, &scene, &SceneWidget::pause);
-  // Playback widget value is above user preference in priority
-  QObject::connect(&playbackWidget, &PlaybackWidget::timeStepChanged, &scene, &SceneWidget::setTimeStep);
+      playbackQuick.setPlaying();
+      scene.play();
+    });
 
-  QObject::connect(&playbackWidget, &PlaybackWidget::timeSet, &scene, &SceneWidget::setTime);
+    QObject::connect(&playbackQuick, &PlaybackQuick::play, &scene, &SceneWidget::play);
+    QObject::connect(&playbackQuick, &PlaybackQuick::pause, &scene, &SceneWidget::pause);
+    // Playback widget value is above user preference in priority
+    QObject::connect(&playbackQuick, &PlaybackQuick::timeStepChanged, &scene, &SceneWidget::setTimeStep);
 
-  QObject::connect(&scene, &SceneWidget::paused, &playbackWidget, &PlaybackWidget::setPaused);
-  QObject::connect(&scene, &SceneWidget::playing, &playbackWidget, &PlaybackWidget::setPlaying);
+    QObject::connect(&playbackQuick, &PlaybackQuick::timeSet, &scene, &SceneWidget::setTime);
+
+    QObject::connect(&scene, &SceneWidget::paused, &playbackQuick, &PlaybackQuick::setPaused);
+    QObject::connect(&scene, &SceneWidget::playing, &playbackQuick, &PlaybackQuick::setPlaying);
+  } else {
+    // Playback Widget
+    QObject::connect(&scene, &SceneWidget::timeChanged,
+                     [this](parser::nanoseconds time, parser::nanoseconds /* increment */) {
+                       playbackWidget.setTime(time);
+                     });
+
+    QObject::connect(ui.actionPlayPause, &QAction::triggered, [this]() {
+      if (playbackWidget.isPlaying()) {
+        playbackWidget.setPaused();
+        scene.pause();
+        return;
+      }
+
+      playbackWidget.setPlaying();
+      scene.play();
+    });
+
+    QObject::connect(&playbackWidget, &PlaybackWidget::play, &scene, &SceneWidget::play);
+    QObject::connect(&playbackWidget, &PlaybackWidget::pause, &scene, &SceneWidget::pause);
+    // Playback widget value is above user preference in priority
+    QObject::connect(&playbackWidget, &PlaybackWidget::timeStepChanged, &scene, &SceneWidget::setTimeStep);
+
+    QObject::connect(&playbackWidget, &PlaybackWidget::timeSet, &scene, &SceneWidget::setTime);
+
+    QObject::connect(&scene, &SceneWidget::paused, &playbackWidget, &PlaybackWidget::setPaused);
+    QObject::connect(&scene, &SceneWidget::playing, &playbackWidget, &PlaybackWidget::setPlaying);
+  }
 
   QObject::connect(&nodeWidget, &NodeWidget::focusNode, &scene, &SceneWidget::focusNode);
   QObject::connect(&nodeWidget, &NodeWidget::describeNode, [this](const unsigned int nodeId) {
@@ -328,7 +363,12 @@ void MainWindow::load() {
   scene.reset();
   nodeWidget.reset();
   detailManager.reset();
-  playbackWidget.reset();
+
+  if (settings.get<bool>(SettingsManager::Key::WindowUseNewUi).value())
+    playbackQuick.reset();
+  else
+    playbackWidget.reset();
+
   charts.reset();
   emit startLoading(fileName);
 }
@@ -356,6 +396,7 @@ void MainWindow::finishLoading(const QString &fileName, unsigned long long milli
   scene.setConfiguration(config);
 
   playbackWidget.setMaxTime(config.endTime);
+  playbackQuick.setMaxTime(config.endTime);
 
   const auto timeStep = config.timeStep.value_or(
       settings.get<parser::nanoseconds>(SettingsManager::Key::PlaybackTimeStepPreference).value());
@@ -385,8 +426,10 @@ void MainWindow::finishLoading(const QString &fileName, unsigned long long milli
       granularity = TimeUnit::Nanoseconds;
   }
 
-  playbackWidget.setTimeStep(timeStep, granularity);
-
+  if (settings.get<bool>(SettingsManager::Key::WindowUseNewUi).value())
+    playbackQuick.setTimeStep(timeStep, granularity);
+  else
+    playbackWidget.setTimeStep(timeStep, granularity);
   // Nodes, Buildings, Decorations
   const auto &nodes = parser.getNodes();
   scene.add(parser.getAreas(), parser.getBuildings(), parser.getDecorations(), parser.getLinks(),
@@ -421,6 +464,7 @@ void MainWindow::finishLoading(const QString &fileName, unsigned long long milli
                             10000);
 
   playbackWidget.enableControls();
+  playbackQuick.enableControls();
   statusLabel.setText("Ready");
   loading = false;
   ui.actionLoad->setEnabled(true);
